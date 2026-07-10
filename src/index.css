@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Space+Grotesk:wght@300..700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-bg: #FFFFFF;
+  --color-brand-surface: #F2F2F2;
+  --color-brand-text: #000000;
+  --color-brand-muted: #666666;
+  --color-brand-border: #E5E5E5;
+  --color-brand-accent: #0044FF;
+
+  /* Fluid Typography Scale */
+  --text-xs: clamp(0.65rem, 0.6rem + 0.25vw, 0.75rem);
+  --text-xs--line-height: 1rem;
+  --text-sm: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm--line-height: 1.25rem;
+  --text-base: clamp(0.875rem, 0.8rem + 0.375vw, 1rem);
+  --text-base--line-height: 1.5rem;
+  --text-lg: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg--line-height: 1.75rem;
+  --text-xl: clamp(1.125rem, 1.05rem + 0.375vw, 1.25rem);
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-2xl--line-height: 2rem;
+  --text-3xl: clamp(1.5rem, 1.25rem + 1.25vw, 1.875rem);
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: clamp(1.875rem, 1.5rem + 1.875vw, 2.25rem);
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: clamp(2.25rem, 1.75rem + 2.5vw, 3rem);
+  --text-5xl--line-height: 1.1;
+  --text-6xl: clamp(2.75rem, 2rem + 3.75vw, 3.75rem);
+  --text-6xl--line-height: 1.1;
+  --text-7xl: clamp(3.25rem, 2.25rem + 5vw, 4.5rem);
+  --text-7xl--line-height: 1.1;
+  --text-8xl: clamp(4rem, 2.75rem + 6.25vw, 6rem);
+  --text-8xl--line-height: 1;
+  --text-9xl: clamp(4.5rem, 3rem + 7.5vw, 8rem);
+  --text-9xl--line-height: 1;
+  --text-10xl: clamp(3.5rem, 2rem + 8vw, 10rem);
+  --text-10xl--line-height: 0.9;
+}
+
+/* Custom Base Styles */
+@layer base {
+  html {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: auto;
+  }
+  body {
+    background-color: var(--color-brand-bg);
+    color: var(--color-brand-text);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Architectural Grid for Awwwards feel */
+.bg-architectural-grid {
+  background-size: 80px 80px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+}
+
+/* Custom horizontal scroll hiding */
+::-webkit-scrollbar {
+  display: none;
+}
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Custom high-end scroll hiding and defaults */
+
+/* Lenis smooth scrolling helper styles */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Base button defaults */
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: var(--color-brand-accent);
+  color: #FFF;
+}
