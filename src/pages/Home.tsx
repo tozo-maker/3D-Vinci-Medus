@@ -1,6 +1,6 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
 
 import {
   ArrowRight,
@@ -11,9 +11,9 @@ import {
   Cpu,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
-import { PRODUCTS } from "../data";
+import { PRODUCTS, STUDIO_IMAGES } from "../data";
 import { useProducts } from "../lib/medusa";
 
 import { FadeIn, RevealText } from "../components/Awwwards";
@@ -22,61 +22,61 @@ import { SEO } from "../components/SEO";
 
 import { HeroGraphic } from "../components/HeroGraphic";
 
-const HorizontalGallery = ({ products }: { products: any[] }) => {
+const HorizontalGallery = ({ products, onSelect }: { products: any[]; onSelect: (p: any) => void }) => {
   const targetRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  // Setting a high-quality spring to make horizontal movement incredibly fluid and buttery smooth
-  const springX = useSpring(x, { damping: 20, stiffness: 90, restDelta: 0.01 });
+  const [maxTranslation, setMaxTranslation] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (!targetRef.current || !scrollContainerRef.current) return;
-      const rect = targetRef.current.getBoundingClientRect();
+    const updateWidth = () => {
+      if (!scrollContainerRef.current || !targetRef.current) return;
       const containerWidth = scrollContainerRef.current.scrollWidth;
-      const viewportWidth = window.innerWidth;
-      
-      // Calculate total vertical scrollable distance of the sticky gallery section
-      const totalDistance = rect.height - window.innerHeight;
-      if (totalDistance <= 0) return;
-
-      // Current progress from 0 (starts sticking at top) to 1 (reaches bottom)
-      const currentProgress = -rect.top / totalDistance;
-      const progress = Math.max(0, Math.min(1, currentProgress));
-
-      // Right padding spacing matching our layout (px-16 on md is 64px, px-6 on mobile is 24px)
-      const rightPadding = window.innerWidth >= 768 ? 64 : 24;
-      
-      // Maximum horizontal translation required to perfectly show all elements
-      const maxTranslation = Math.max(0, containerWidth - viewportWidth + rightPadding * 2);
-
-      // Apply the precise translate transform
-      x.set(-progress * maxTranslation);
+      const viewportWidth = targetRef.current.clientWidth;
+      // Allow scroll padding and spacing to align perfectly to the right border
+      setMaxTranslation(Math.max(0, containerWidth - viewportWidth));
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    // Trigger immediately to align elements on load
-    handleScroll();
-    window.addEventListener("resize", handleScroll, { passive: true });
+    updateWidth();
+    
+    const resizeObserver = new ResizeObserver(() => {
+      updateWidth();
+    });
+    
+    if (scrollContainerRef.current) {
+      resizeObserver.observe(scrollContainerRef.current);
+    }
 
+    window.addEventListener("resize", updateWidth);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("resize", updateWidth);
+      resizeObserver.disconnect();
     };
-  }, [products, x]);
+  }, [products]);
+
+  // Framer Motion native useScroll bound to sticky container trigger
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ["start start", "end end"],
+  });
+
+  // Transform scroll progress (0 to 1) directly into translation coordinate (0 to -maxTranslation)
+  const x = useTransform(scrollYProgress, (v) => v * -maxTranslation);
+  // Smoothly damp the motion to create a buttery dynamic transition
+  const springX = useSpring(x, { damping: 20, stiffness: 90, restDelta: 0.01 });
 
   return (
     <section
       ref={targetRef}
-      className="relative h-[300dvh] bg-brand-surface w-full"
+      className="relative bg-brand-surface w-full"
+      style={{ height: maxTranslation > 0 ? `calc(100vh + ${maxTranslation}px)` : '300dvh' }}
     >
       <div className="sticky top-0 h-[100dvh] flex flex-col pt-24 md:pt-32 pb-12 overflow-hidden">
         <div className="max-w-[1800px] mx-auto w-full px-6 md:px-16 mb-8 flex justify-between items-end shrink-0">
           <FadeIn>
             <h2 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter uppercase text-brand-text leading-[0.9]">
-              Selected <br />{" "}
+              Made In <br />{" "}
               <span className="font-serif italic font-normal text-brand-accent">
-                Editions.
+                Georgia.
               </span>
             </h2>
           </FadeIn>
@@ -91,15 +91,15 @@ const HorizontalGallery = ({ products }: { products: any[] }) => {
           <motion.div
             ref={scrollContainerRef}
             style={{ x: springX }}
-            className="flex gap-8 md:gap-12 px-6 md:px-16 w-max h-full items-center"
+            className="flex gap-8 md:gap-12 px-6 md:px-16 w-max py-4"
           >
             {products.map((p, i) => (
-              <Link
-                to="/tools"
+              <button
+                onClick={() => onSelect(p)}
                 key={p.id}
-                className="group relative shrink-0 block h-full max-h-[70dvh] flex flex-col justify-center"
+                className="group relative shrink-0 text-left flex flex-col w-[75vw] sm:w-[50vw] md:w-[35vw] lg:w-[22vw] max-w-[360px]"
               >
-                <div className="relative h-[65%] md:h-[75%] aspect-[3/4] rounded-[2rem] overflow-hidden mb-6 bg-[#E8E8E8] shadow-sm group-hover:shadow-2xl transition-all duration-700">
+                <div className="relative aspect-[3/4] w-full rounded-[2rem] overflow-hidden mb-6 bg-[#E8E8E8] shadow-sm group-hover:shadow-2xl transition-all duration-700">
                   <img referrerPolicy="no-referrer"
                     src={p.image}
                     alt={p.name}
@@ -107,23 +107,23 @@ const HorizontalGallery = ({ products }: { products: any[] }) => {
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-700" />
                 </div>
-                <div className="flex justify-between items-start w-full">
+                <div className="flex justify-between items-start w-full px-2">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-1">
                       0{i + 1} — {p.category}
                     </p>
-                    <h3 className="text-xl md:text-2xl font-bold text-brand-text tracking-tight group-hover:text-brand-accent transition-colors">
+                    <h3 className="text-xl md:text-2xl font-bold text-brand-text tracking-tight group-hover:text-brand-accent transition-colors truncate max-w-[180px] sm:max-w-[240px]">
                       {p.name}
                     </h3>
                   </div>
-                  <div className="text-right pl-4">
+                  <div className="text-right pl-4 font-mono">
                     <p className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-1">
                       Price
                     </p>
-                    <p className="font-medium font-mono text-sm">₾{p.price}</p>
+                    <p className="font-medium text-sm">₾{p.price}</p>
                   </div>
                 </div>
-              </Link>
+              </button>
             ))}
           </motion.div>
         </div>
@@ -133,6 +133,9 @@ const HorizontalGallery = ({ products }: { products: any[] }) => {
 };
 
 export default function Home() {
+  const { setSelectedObject } = useOutletContext<{
+    setSelectedObject: (p: any) => void;
+  }>();
   const { data: medusaProducts = [] } = useProducts();
   const mappedProducts = React.useMemo(() => {
     if (medusaProducts.length > 0) {
@@ -159,40 +162,40 @@ export default function Home() {
         type="website"
         keywords={['3D Printing Georgia', 'Additive Manufacturing Tbilisi', '3D Vinci Studio', 'Parametric Design Objects', 'Industrial 3D Printing', 'Bespoke Fabrication Caucasus']}
       />
-      <div className="w-full flex flex-col font-sans bg-brand-bg selection:bg-brand-accent selection:text-white">
+      <div className="w-full flex flex-col font-sans selection:bg-brand-accent selection:text-white">
         {/* 1. Hero Section - Asymmetrical Typography & Images */}
-        <section className="min-h-[100dvh] pt-32 pb-24 px-6 md:px-16 max-w-[1800px] mx-auto w-full flex flex-col justify-between">
-<HeroGraphic type="home" className="text-brand-accent" />
+        <section className="min-h-[100dvh] pt-32 pb-24 px-6 md:px-16 max-w-[1800px] mx-auto w-full flex flex-col justify-between relative">
+          <HeroGraphic type="home" className="text-brand-accent" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-12 md:mt-24">
             <div className="lg:col-span-8 z-10 relative">
-              <h1 className="text-10xl font-bold tracking-tighter leading-[0.85] uppercase">
+              <h1 className="text-10xl font-bold tracking-tighter leading-[0.85] uppercase selection:bg-brand-accent selection:text-white">
                 <RevealText text="Print" />
                 <RevealText
                   text="The Future"
                   delay={0.1}
                   className="text-brand-muted/20"
                 />
-                <div className="flex items-center gap-8 mt-4">
+                <div className="flex items-center gap-6 md:gap-8 mt-2 md:mt-4">
                   <RevealText text="Today." delay={0.2} />
                   <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 1, type: "spring", damping: 15 }}
-                    className="hidden md:flex items-center justify-center w-24 h-24 rounded-full border border-brand-accent text-brand-accent"
+                    initial={{ scale: 0, rotate: -45 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ delay: 1, type: "spring", damping: 15, stiffness: 100 }}
+                    className="hidden md:flex items-center justify-center w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-white transition-colors duration-500 cursor-pointer"
                   >
-                    <ArrowRight className="w-10 h-10 -rotate-45" />
+                    <ArrowRight className="w-8 h-8 md:w-10 md:h-10 -rotate-45" />
                   </motion.div>
                 </div>
               </h1>
             </div>
 
-            <div className="lg:col-span-4 mt-8 lg:mt-0 flex flex-col gap-8 justify-end h-full">
+            <div className="lg:col-span-4 mt-8 lg:mt-0 flex flex-col gap-10 justify-end h-full md:pb-12">
               <FadeIn delay={0.6}>
-                <p className="text-xl md:text-2xl font-medium leading-relaxed max-w-sm">
+                <p className="text-xl md:text-2xl lg:text-[1.75rem] font-medium leading-snug max-w-sm text-brand-text/90">
                   From classrooms to startups, we transform imagination into
                   reality with{" "}
-                  <span className="font-serif italic text-brand-accent">
+                  <span className="font-serif italic text-brand-accent tracking-wide">
                     uncompromising
                   </span>{" "}
                   3D printing.
@@ -201,9 +204,10 @@ export default function Home() {
               <FadeIn delay={0.8} className="flex gap-4">
                 <Link
                   to="/services"
-                  className="bg-brand-text text-white px-8 py-4 rounded-full font-bold tracking-wide hover:bg-brand-accent transition-colors duration-300 uppercase text-xs font-mono"
+                  className="group relative flex items-center justify-center gap-3 overflow-hidden bg-brand-text text-white px-8 py-5 rounded-full font-bold tracking-[0.2em] hover:bg-brand-accent hover:shadow-[0_0_40px_-10px_rgba(0,68,255,0.5)] transition-all duration-500 uppercase text-[10px] font-mono w-max"
                 >
-                  Bring Idea to Life
+                  <span className="relative z-10">Bring Idea to Life</span>
+                  <ArrowRight className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform duration-300" />
                 </Link>
               </FadeIn>
             </div>
@@ -217,15 +221,16 @@ export default function Home() {
                 delay: 0.4,
                 ease: [0.21, 0.47, 0.32, 0.98],
               }}
-              className="md:col-span-2 relative rounded-[2rem] overflow-hidden bg-[#E8E8E8]"
+              className="md:col-span-2 relative rounded-[2.5rem] overflow-hidden bg-brand-surface group"
             >
               <img referrerPolicy="no-referrer"
                 loading="eager"
                 fetchPriority="high"
-                src="https://images.unsplash.com/photo-1631427962232-803d4f30c64f?auto=format&fit=crop&w=2400&q=80"
-                className="absolute inset-0 w-full h-full object-cover "
+                src={STUDIO_IMAGES.heroWorkspace}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-105"
                 alt="Workspace"
               />
+              <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-700" />
             </motion.div>
 
             <motion.div
@@ -236,20 +241,20 @@ export default function Home() {
                 delay: 0.6,
                 ease: [0.21, 0.47, 0.32, 0.98],
               }}
-              className="hidden md:block relative rounded-[2rem] overflow-hidden bg-brand-surface"
+              className="hidden md:block relative rounded-[2.5rem] overflow-hidden bg-brand-surface group"
             >
               <img referrerPolicy="no-referrer"
                 loading="eager"
                 fetchPriority="high"
-                src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80"
-                className="absolute inset-0 w-full h-full object-cover "
+                src={STUDIO_IMAGES.printerVertical}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-105"
                 alt="Printer"
               />
-              <div className="absolute inset-0 p-8 flex flex-col justify-between">
-                <div className="font-mono text-[10px] uppercase tracking-widest border border-brand-text/20 rounded-full px-4 py-2 w-max backdrop-blur-md">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent p-8 flex flex-col justify-between text-white">
+                <div className="font-mono text-[10px] uppercase tracking-widest border border-white/20 rounded-full px-4 py-2 w-max backdrop-blur-md">
                   Equipment
                 </div>
-                <div className="text-2xl font-bold tracking-tighter">
+                <div className="text-2xl font-bold tracking-tight text-white drop-shadow-md">
                   Next-gen Additive Manufacturing.
                 </div>
               </div>
@@ -258,7 +263,7 @@ export default function Home() {
         </section>
 
         {/* 2. Asymmetric Bento Box Services */}
-        <section className="py-32 px-6 md:px-16 max-w-[1800px] mx-auto w-full">
+        <section className="py-32 px-6 md:px-16 max-w-[1800px] mx-auto w-full relative">
           <FadeIn>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tighter mb-16 uppercase">
               Capabilities. <br />
@@ -271,60 +276,68 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[400px]">
             <FadeIn
               delay={0.1}
-              className="md:col-span-8 bg-brand-surface rounded-[2rem] p-12 flex flex-col justify-between group hover:bg-brand-text hover:text-white transition-colors duration-500 relative overflow-hidden"
+              className="md:col-span-8 bg-[#FF5A00] text-white rounded-[2.5rem] p-12 flex flex-col justify-between group hover:scale-[0.98] transition-transform duration-500 relative overflow-hidden cursor-pointer"
             >
+              <Link to="/services" className="absolute inset-0 z-20" />
               <div className="z-10 relative">
-                <span className="font-mono text-[10px] uppercase tracking-widest opacity-60">
+                <span className="font-mono text-[11px] uppercase tracking-widest opacity-80 bg-white/20 px-4 py-2 rounded-full">
                   Services
                 </span>
-                <h3 className="text-4xl font-bold tracking-tighter mt-4 max-w-lg leading-tight">
+                <h3 className="text-4xl lg:text-6xl font-bold tracking-tight mt-6 max-w-lg leading-tight">
                   Prototyping to Production Runs.
                 </h3>
               </div>
               <div className="z-10 relative flex justify-between items-end">
-                <p className="max-w-md font-medium opacity-80 text-lg">
-                  We deliver precision, speed, and quality with several advanced
-                  material options.
+                <p className="max-w-sm font-medium opacity-90 text-lg leading-relaxed">
+                  We deliver precision, speed, and quality with advanced material options.
                 </p>
-                <ArrowRight className="w-8 h-8 group-hover:rotate-45 transition-transform" />
+                <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center transition-transform duration-500 group-hover:-rotate-45 shadow-xl">
+                  <ArrowRight className="w-6 h-6" />
+                </div>
               </div>
               {/* Decorative graphic */}
-              <Target className="absolute -right-12 -bottom-12 w-96 h-96 opacity-5 group-hover:opacity-10 transition-opacity" />
+              <Target className="absolute -right-12 -bottom-12 w-96 h-96 text-white opacity-10 pointer-events-none" />
             </FadeIn>
 
             <FadeIn
               delay={0.2}
-              className="md:col-span-4 bg-brand-border/40 rounded-[2rem] p-12 flex flex-col justify-between group hover:bg-brand-accent hover:text-white transition-colors duration-500"
+              className="md:col-span-4 bg-[#CCFF00] text-black rounded-[2.5rem] p-12 flex flex-col justify-between group hover:scale-[0.98] transition-transform duration-500 cursor-pointer relative overflow-hidden"
             >
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest opacity-60">
+              <Link to="/hardware" className="absolute inset-0 z-20" />
+              <div className="absolute top-0 right-0 p-8">
+                <div className="w-12 h-12 bg-black rounded-full flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-[#CCFF00]" />
+                </div>
+              </div>
+              <div className="relative z-10">
+                <span className="font-mono text-[11px] uppercase tracking-widest opacity-70 bg-black/10 px-4 py-2 rounded-full border border-black/10">
                   Hardware
                 </span>
-                <h3 className="text-3xl font-bold tracking-tighter mt-4">
+                <h3 className="text-4xl lg:text-5xl font-bold tracking-tight mt-6 leading-tight">
                   Professional
                   <br />
                   3D Printers.
                 </h3>
               </div>
-              <p className="font-medium opacity-80">
+              <p className="font-medium opacity-80 relative z-10 leading-relaxed text-lg">
                 Access equipment trusted by specialists.
               </p>
             </FadeIn>
 
             <FadeIn
               delay={0.3}
-              className="md:col-span-4 bg-[#E8E8E8] rounded-[2rem] overflow-hidden relative group"
+              className="md:col-span-4 bg-[#111111] text-white rounded-[2.5rem] overflow-hidden relative group cursor-pointer hover:scale-[0.98] transition-transform duration-500"
             >
               <img referrerPolicy="no-referrer"
-                src="https://images.unsplash.com/photo-1628151015968-3a4429e9ef04?auto=format&fit=crop&w=800&q=80"
-                className="absolute inset-0 w-full h-full object-cover  group-hover:scale-105 transition-transform duration-700"
+                src={STUDIO_IMAGES.materialsLibrary}
+                className="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-overlay group-hover:scale-105 transition-transform duration-1000"
                 alt="Material"
               />
-              <div className="absolute inset-0 p-8 flex flex-col justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-widest bg-white px-3 py-1 rounded-full w-max">
+              <div className="absolute inset-0 p-8 flex flex-col justify-between pointer-events-none">
+                <span className="font-mono text-[10px] uppercase tracking-widest bg-white/10 px-4 py-2 rounded-full w-max backdrop-blur-md">
                   Materials
                 </span>
-                <h3 className="text-2xl font-bold tracking-tighter">
+                <h3 className="text-3xl font-bold tracking-tight drop-shadow-md">
                   50+ Engineering Polymers
                 </h3>
               </div>
@@ -332,26 +345,102 @@ export default function Home() {
 
             <FadeIn
               delay={0.4}
-              className="md:col-span-8 bg-brand-surface rounded-[2rem] p-12 flex flex-col justify-between group hover:bg-brand-border transition-colors duration-500"
+              className="md:col-span-8 bg-[#7C3AED] text-white rounded-[2.5rem] p-12 flex flex-col justify-between group hover:scale-[0.98] transition-transform duration-500 cursor-pointer relative overflow-hidden"
             >
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest opacity-60">
-                  Library
+              <Link to="/hardware" className="absolute inset-0 z-20" />
+              <div className="relative z-10">
+                <span className="font-mono text-[11px] uppercase tracking-widest opacity-80 bg-white/20 px-4 py-2 rounded-full">
+                  Decor
                 </span>
-                <h3 className="text-4xl font-bold tracking-tighter mt-4 max-w-lg">
-                  Curated 3D Models.
+                <h3 className="text-4xl lg:text-6xl font-bold tracking-tight mt-6 max-w-lg leading-[1.1]">
+                  Parametric Decor.
                 </h3>
               </div>
-              <p className="max-w-md font-medium opacity-80 text-lg">
-                Save time with handpicked, ready-to-print models designed by
-                experts.
-              </p>
+              <div className="relative z-10 flex justify-between items-end">
+                <p className="max-w-md font-medium opacity-90 text-lg leading-relaxed">
+                  Enhance your space with our collection of mathematically generated, ready-to-print objects.
+                </p>
+                <div className="w-16 h-16 rounded-full bg-white text-black flex items-center justify-center transition-transform duration-500 group-hover:-rotate-45 shadow-xl">
+                  <ArrowRight className="w-6 h-6" />
+                </div>
+              </div>
             </FadeIn>
           </div>
         </section>
 
         {/* 3. Horizontal Scroll Gallery */}
-        <HorizontalGallery products={galleryProducts} />
+        <HorizontalGallery products={galleryProducts} onSelect={setSelectedObject} />
+
+        {/* 3.5. Hands-On Education Section */}
+        <section className="py-32 bg-brand-surface text-brand-text border-y border-brand-border/30 relative overflow-hidden">
+          <div className="absolute inset-0 bg-architectural-grid opacity-10 pointer-events-none" />
+          <div className="max-w-[1800px] mx-auto px-6 md:px-16 w-full relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+              <div className="lg:col-span-5 flex flex-col justify-center">
+                <FadeIn>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-accent mb-6 block font-bold">
+                    04 — STEM & IMPACT
+                  </span>
+                  <h2 className="text-5xl md:text-7xl font-bold tracking-tighter uppercase leading-[0.9] mb-8 text-brand-text">
+                    The Power of <br />
+                    <span className="font-serif italic font-normal text-brand-accent normal-case">Hands-On</span> <br />
+                    Education.
+                  </h2>
+                  <p className="text-2xl font-serif italic text-brand-accent/95 mb-8 max-w-md">
+                    "Real-World Learning, Real-World Results"
+                  </p>
+                  <p className="text-lg text-brand-muted leading-relaxed font-medium mb-10 max-w-lg">
+                    We believe the classroom of tomorrow isn't defined by virtual screens, but by tangible creation. By embedding additive manufacturing into Georgian schools, we bridge the gap between abstract equations and physical realization.
+                  </p>
+                  <div>
+                    <Link
+                      to="/journal"
+                      className="inline-flex items-center gap-4 border-b-2 border-brand-text pb-2 text-xl font-bold hover:text-brand-accent hover:border-brand-accent transition-colors group"
+                    >
+                      Read Our Story <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-500" />
+                    </Link>
+                  </div>
+                </FadeIn>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <FadeIn delay={0.2} className="bg-white border border-brand-border/60 p-10 rounded-[2.5rem] hover:border-brand-accent/30 hover:shadow-xl transition-all duration-500 flex flex-col justify-between min-h-[380px]">
+                  <div>
+                    <span className="font-mono text-[9px] uppercase tracking-widest text-brand-accent font-bold border border-brand-accent/20 px-3 py-1.5 rounded-full">
+                      Inclusive Access
+                    </span>
+                    <h3 className="text-3xl font-bold tracking-tighter uppercase mt-8 mb-4 text-brand-text">
+                      Sensory Learning
+                    </h3>
+                    <p className="text-brand-muted font-medium text-sm leading-relaxed">
+                      Custom-designed, 3D printed manipulatives and tactile tools help students with special needs comprehend geometry, architectural spatial scales, and scientific compound structures.
+                    </p>
+                  </div>
+                  <div className="font-mono text-[10px] text-brand-muted uppercase tracking-widest mt-8 font-bold">
+                    Active in Tbilisi Classrooms
+                  </div>
+                </FadeIn>
+
+                <FadeIn delay={0.4} className="bg-white border border-brand-border/60 p-10 rounded-[2.5rem] hover:border-brand-accent/30 hover:shadow-xl transition-all duration-500 flex flex-col justify-between min-h-[380px]">
+                  <div>
+                    <span className="font-mono text-[9px] uppercase tracking-widest text-brand-accent font-bold border border-brand-accent/20 px-3 py-1.5 rounded-full">
+                      STEM Methodologies
+                    </span>
+                    <h3 className="text-3xl font-bold tracking-tighter uppercase mt-8 mb-4 text-brand-text">
+                      Iterative Physics
+                    </h3>
+                    <p className="text-brand-muted font-medium text-sm leading-relaxed">
+                      Students design, fail, refine, and print architectural models and mechanical components. Seeing a mathematical formula solidify in plastic drives deep mechanical appreciation.
+                    </p>
+                  </div>
+                  <div className="font-mono text-[10px] text-brand-muted uppercase tracking-widest mt-8 font-bold">
+                    Next-Gen Skillsets
+                  </div>
+                </FadeIn>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* 4. Large Text Immersive Section */}
         <section className="py-32 px-6 md:px-16 max-w-[1800px] mx-auto w-full text-center flex flex-col items-center">

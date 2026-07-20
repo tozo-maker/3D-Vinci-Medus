@@ -13,21 +13,34 @@ export default function FaqAccordion() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section className="py-20 md:py-32 bg-white px-4 md:px-12 md:mx-6 rounded-[2.5rem] lg:rounded-[3rem] mb-24">
-      <div className="max-w-4xl mx-auto">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-muted mb-6 text-center">07 — Client Services</p>
-        <h2 className="text-4xl md:text-6xl font-semibold tracking-tighter text-brand-text mb-16 text-center">Frequently Asked</h2>
+    <section className="py-20 md:py-32 bg-brand-surface px-4 md:px-12 md:mx-6 rounded-[2rem] lg:rounded-[3rem] mb-24 ring-1 ring-brand-border/40 shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)] relative overflow-hidden group">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-brand-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none" />
+      <div className="max-w-4xl mx-auto relative z-10">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-muted mb-6 text-center flex items-center justify-center gap-3">
+          <span className="w-8 h-px bg-brand-border"></span>
+          07 — Client Services
+          <span className="w-8 h-px bg-brand-border"></span>
+        </p>
+        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter text-brand-text mb-16 text-center uppercase">Frequently Asked</h2>
         <div className="flex flex-col gap-4">
           {faqs.map((faq, i) => (
-            <div key={i} className="border-b border-brand-border pb-6">
+            <div key={i} className="border-b border-brand-border/50 pb-6">
               <button 
                 onClick={() => setOpen(open === i ? null : i)}
                 aria-expanded={open === i}
                 aria-controls={`faq-answer-${i}`}
-                className="w-full flex justify-between items-center py-4 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-lg px-2 -mx-2"
+                className="w-full flex justify-between items-center py-4 text-left group/btn focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent/50 rounded-lg px-2 -mx-2"
               >
-                <span className={`text-xl md:text-2xl font-semibold tracking-tight transition-colors ${open === i ? 'text-brand-text' : 'text-brand-muted group-hover:text-brand-text'}`}>{faq.q}</span>
-                {open === i ? <Minus className="text-brand-text w-6 h-6" aria-hidden="true" /> : <Plus className="text-brand-muted group-hover:text-brand-text w-6 h-6" aria-hidden="true" />}
+                <span className={`text-xl md:text-2xl font-bold tracking-tight transition-colors ${open === i ? 'text-brand-text' : 'text-brand-muted group-hover/btn:text-brand-text'}`}>{faq.q}</span>
+                {open === i ? (
+                  <div className="w-10 h-10 rounded-full border border-brand-border bg-white flex items-center justify-center shrink-0">
+                    <Minus className="text-brand-text w-5 h-5" aria-hidden="true" />
+                  </div>
+                ) : (
+                  <div className="w-10 h-10 rounded-full border border-brand-border bg-transparent group-hover/btn:border-brand-text flex items-center justify-center transition-colors shrink-0">
+                    <Plus className="text-brand-muted group-hover/btn:text-brand-text w-5 h-5" aria-hidden="true" />
+                  </div>
+                )}
               </button>
               <AnimatePresence>
                 {open === i && (
@@ -38,7 +51,7 @@ export default function FaqAccordion() {
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden px-2"
                   >
-                    <p className="text-brand-muted leading-relaxed pb-4 max-w-2xl text-lg">{faq.a}</p>
+                    <p className="text-brand-muted leading-relaxed pb-4 max-w-2xl text-lg font-medium">{faq.a}</p>
                   </motion.div>
                 )}
               </AnimatePresence>

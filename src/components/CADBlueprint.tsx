@@ -724,6 +724,19 @@ export default function CADBlueprint({ productId, scale, material }: CADBlueprin
           
           ctx.fillText(`H: ${specs.z}mm`, pBottom.x - 18, (pBottom.y + pTop.y) / 2);
         }
+
+        // Draw live digital calibration overlays in corners
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.font = '7px monospace';
+        const angleDegY = ((localRotationY * (180 / Math.PI)) % 360).toFixed(1);
+        const angleDegX = ((localRotationX * (180 / Math.PI)) % 360).toFixed(1);
+        ctx.fillText(`Y-ROT : ${angleDegY}°`, 12, 16);
+        ctx.fillText(`X-ROT : ${angleDegX}°`, 12, 26);
+        ctx.fillText(`ZOOM  : ${(zoom.current * 100).toFixed(0)}%`, 12, 36);
+        
+        ctx.fillText(`VERTICES  : ${vertices.length}`, width - 90, 16);
+        ctx.fillText(`EDGES     : ${edges.length}`, width - 90, 26);
+        ctx.fillText(`STABILITY : NOMINAL`, width - 90, 36);
       }
 
       animFrameId = requestAnimationFrame(render);
@@ -810,7 +823,7 @@ export default function CADBlueprint({ productId, scale, material }: CADBlueprin
       </div>
 
       {/* Main Interactive CAD Stage */}
-      <div className="flex-1 flex items-center justify-center relative my-2 overflow-hidden">
+      <div data-cursor="crosshair" className="flex-1 flex items-center justify-center relative my-2 overflow-hidden">
         <canvas
           ref={canvasRef}
           onMouseDown={handleMouseDown}

@@ -20,9 +20,9 @@ import {
   Hexagon,
 } from "lucide-react";
 
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, Link } from "react-router-dom";
 
-import { PRODUCTS, REAL_SPACES, Product } from "../data";
+import { PRODUCTS, REAL_SPACES, STUDIO_IMAGES, Product } from "../data";
 import { useProducts } from "../lib/medusa";
 
 import CADBlueprint from "../components/CADBlueprint";
@@ -119,7 +119,7 @@ export default function MadeInGeorgia() {
   const heroRef = useRef(null);
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroRef,
-    offset: ["start start", "end start"],
+    offset: ["start end", "end start"],
   });
   const yHeroFast = useTransform(heroProgress, [0, 1], [0, 200]);
   const yHeroSlow = useTransform(heroProgress, [0, 1], [0, 80]);
@@ -134,32 +134,40 @@ export default function MadeInGeorgia() {
         type="website"
         keywords={['Made in Georgia 3D', 'Tbilisi Design Studio', 'Georgian Manufacturers', 'Local Production Tbilisi', 'Bespoke Architectural Installations', 'Parametric Furniture Georgia']}
       />
-      <div className="w-full flex flex-col font-sans bg-brand-bg selection:bg-brand-accent selection:text-white">
+      <div className="w-full flex flex-col font-sans selection:bg-brand-accent selection:text-white">
         {/* ----------------- SECTION 01: STANDARD HERO ----------------- */}
-        <section className="pt-32 pb-16 px-6 md:px-16 max-w-[1800px] mx-auto w-full">
+        <section className="pt-32 pb-16 px-6 md:px-16 max-w-[1800px] mx-auto w-full relative">
 <HeroGraphic type="georgia" className="text-brand-accent" />
 
-          <FadeIn className="max-w-4xl">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-6">
+          <FadeIn className="max-w-4xl relative z-10">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-muted mb-6 flex items-center gap-3">
+              <span className="w-8 h-px bg-brand-border"></span>
               Local Manufacturing
             </div>
-            <h1 className="text-8xl font-bold tracking-tighter uppercase leading-[0.85] mb-12">
+            <h1 className="text-7xl md:text-8xl lg:text-9xl font-bold tracking-tighter uppercase leading-[0.85] mb-12 relative">
               <RevealText text="Made in Georgia." />
-              <RevealText
-                text="Built to Last."
-                delay={0.1}
-                className="font-serif italic normal-case text-brand-accent mt-4"
-              />
+              <div className="flex flex-wrap items-baseline gap-4 md:gap-6 mt-2">
+                <RevealText text="Built to Last." />
+              </div>
             </h1>
-            <p className="text-xl md:text-3xl text-brand-muted leading-relaxed font-medium">
+            <p className="text-xl md:text-2xl text-brand-text/80 leading-snug font-medium max-w-2xl">
               Precision engineered objects for modern spaces. Manufactured
               locally in Tbilisi with the highest industrial standards.
             </p>
+            
+            <div className="flex flex-col sm:flex-row items-start gap-4 mt-12">
+              <Link to="/hardware" className="bg-brand-text text-white px-8 py-4 rounded-xl font-semibold uppercase tracking-widest text-[11px] font-mono hover:bg-brand-accent transition-colors flex items-center justify-center gap-3 w-full sm:w-auto">
+                Explore Hardware <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/services" className="bg-transparent border border-brand-border text-brand-text px-8 py-4 rounded-xl font-semibold uppercase tracking-widest text-[11px] font-mono hover:bg-white/50 transition-colors flex items-center justify-center gap-3 w-full sm:w-auto">
+                Commission Work
+              </Link>
+            </div>
           </FadeIn>
         </section>
 
         
-        {/* ----------------- SECTION 02: BENTO GRID WITH PARALLAX ----------------- */}
+        {/* ----------------- SECTION 02: BENTO GRID ----------------- */}
         <section
           id="s-bento"
           ref={heroRef}
@@ -168,82 +176,80 @@ export default function MadeInGeorgia() {
           <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 auto-rows-[340px]">
             {/* Main Hero Block */}
             <motion.div
-              style={{ y: yHeroFast }}
-              className="col-span-1 md:col-span-2 lg:col-span-3 row-span-2 bg-brand-surface rounded-[2.5rem] overflow-hidden relative shadow-[0_8px_40px_rgb(0,0,0,0.04)] group border border-brand-border/50"
+              className="col-span-1 md:col-span-2 lg:col-span-3 row-span-2 bg-[#7C3AED] rounded-[2.5rem] overflow-hidden relative group text-white hover:scale-[0.98] transition-transform duration-500"
             >
               <img referrerPolicy="no-referrer"
-                src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=2500"
+                src={STUDIO_IMAGES.bentoHeroPiece}
                 alt="Hero Piece"
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-out"
+                className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60 group-hover:scale-105 transition-transform duration-[1.5s] ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/20 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-8 md:p-14 text-white w-full">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mt-8">
-                  <p className="font-mono text-[11px] text-white/80 uppercase tracking-widest max-w-sm leading-relaxed">
-                    Precision engineered objects for modern spaces. Manufactured
-                    locally in Tbilisi.
-                  </p>
-                  <div className="font-mono text-[9px] text-white/50 uppercase tracking-[0.2em] text-left md:text-right hidden md:block">
-                    {MAKERS_MARK}
+              <div className="absolute inset-0 p-8 md:p-14 flex flex-col justify-between">
+                <div className="flex justify-between items-start">
+                  <div className="bg-white text-black px-6 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest">
+                    Signature Edition
                   </div>
+                </div>
+                <div>
+                  <h3 className="text-4xl md:text-6xl font-bold tracking-tight mb-4 max-w-lg leading-[1.1]">
+                    Formed with intention.
+                  </h3>
+                  <p className="font-mono text-[12px] text-white/80 uppercase tracking-widest max-w-sm leading-relaxed">
+                    Precision engineered objects for modern spaces. Manufactured locally in Tbilisi.
+                  </p>
                 </div>
               </div>
             </motion.div>
 
             {/* Small Block - Precision */}
             <motion.div
-              style={{ y: yHeroSlow }}
-              className="col-span-1 lg:col-span-1 row-span-1 bg-brand-surface rounded-[2.5rem] p-6 shadow-[0_8px_40px_rgb(0,0,0,0.04)] flex flex-col justify-between hover:shadow-[0_16px_50px_rgb(0,0,0,0.06)] transition-all duration-500 group border border-brand-border/50"
+              className="col-span-1 lg:col-span-1 row-span-1 bg-[#CCFF00] text-black rounded-[2.5rem] p-8 flex flex-col justify-between hover:scale-[0.98] transition-transform duration-500 group"
             >
               <TolerancesGraphic />
-              <div className="mt-auto px-2">
-                <h3 className="font-semibold text-2xl md:text-3xl tracking-tight text-brand-text mb-2">
-                  Tolerances
+              <div className="mt-auto">
+                <h3 className="font-bold text-3xl tracking-tight mb-2">
+                  Precision
                 </h3>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-brand-muted leading-relaxed">
+                <p className="font-mono text-[11px] uppercase tracking-widest opacity-70 leading-relaxed">
                   Engineered down to
                   <br />
-                  ±0.05mm precision
+                  ±0.05mm
                 </p>
               </div>
             </motion.div>
 
             {/* Tall Block - Studio */}
             <motion.div
-              style={{ y: yHeroReverse }}
-              className="col-span-1 lg:col-span-1 row-span-2 bg-brand-surface rounded-[2.5rem] overflow-hidden relative shadow-[0_8px_40px_rgb(0,0,0,0.04)] group border border-brand-border/50"
+              className="col-span-1 lg:col-span-1 row-span-2 bg-[#F3F4F6] text-black rounded-[2.5rem] overflow-hidden relative hover:scale-[0.98] transition-transform duration-500 group"
             >
               <img referrerPolicy="no-referrer"
                 loading="lazy"
-                src="https://images.unsplash.com/photo-1628151015968-3a4429e9ef04?q=80&w=1200"
+                src={STUDIO_IMAGES.bentoStudio}
                 alt="Studio"
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-out"
               />
-              <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-text shadow-sm">
-                The Laboratory
+              <div className="absolute top-6 right-6 bg-[#FF5A00] text-white px-5 py-2 rounded-full font-mono text-[10px] font-bold uppercase tracking-widest shadow-lg">
+                The Lab
               </div>
-              <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md p-6 rounded-3xl">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-1">
+              <div className="absolute bottom-6 left-6 right-6 bg-white p-6 rounded-[1.5rem] shadow-xl">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-black/50 mb-1">
                   Process
                 </p>
-                <p className="font-semibold text-brand-text text-sm">
-                  FDM & SLA Prototyping
+                <p className="font-bold text-black text-lg leading-tight">
+                  Advanced FDM & SLA
                 </p>
               </div>
             </motion.div>
 
             {/* Small Block - Origin */}
             <motion.div
-              style={{ y: yHeroSlow }}
-              className="col-span-1 lg:col-span-1 row-span-1 bg-[#0a0a0a] text-white rounded-[2.5rem] p-6 shadow-[0_8px_40px_rgb(0,0,0,0.08)] flex flex-col justify-between transition-all duration-500 group border border-white/5"
+              className="col-span-1 lg:col-span-1 row-span-1 bg-[#111111] text-white rounded-[2.5rem] p-8 flex flex-col justify-between hover:scale-[0.98] transition-transform duration-500 group"
             >
               <OriginGraphic />
-              <div className="mt-auto px-2">
-                <h3 className="font-semibold text-2xl md:text-3xl tracking-tight mb-2">
+              <div className="mt-auto">
+                <h3 className="font-bold text-3xl tracking-tight mb-2">
                   Origin
                 </h3>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-white/60 leading-relaxed">
+                <p className="font-mono text-[11px] uppercase tracking-widest opacity-60 leading-relaxed text-[#CCFF00]">
                   100% Formed in
                   <br />
                   Tbilisi, Georgia
@@ -260,21 +266,19 @@ export default function MadeInGeorgia() {
         >
           <FadeIn className="max-w-[1400px] mx-auto flex flex-col lg:flex-row items-center gap-16 lg:gap-32">
             <div className="flex-1 w-full">
-              <h2 className="text-8xl font-bold tracking-tighter uppercase text-brand-text leading-[0.85]">
+              <h2 className="text-6xl md:text-8xl font-bold tracking-tighter uppercase text-brand-text leading-[0.85]">
                 <RevealText text="Form Meets" />
-                <RevealText
-                  text="Algorithm."
-                  delay={0.1}
-                  className="font-serif italic normal-case text-brand-accent mt-4"
-                />
+                <div className="mt-2">
+                  <RevealText text="Algorithm." />
+                </div>
               </h2>
             </div>
             <div className="flex-1 w-full space-y-12 border-l border-brand-border/50 pl-8 lg:pl-16">
-              <p className="text-2xl md:text-4xl text-brand-text font-bold leading-relaxed tracking-tighter uppercase">
+              <p className="text-2xl md:text-3xl lg:text-4xl text-brand-text font-bold leading-tight tracking-tighter uppercase">
                 We do not import generic goods. Every line, curve, and
                 structural lattice is mathematically formulated in our studio.
               </p>
-              <div className="font-mono text-[11px] text-brand-muted uppercase tracking-[0.2em] leading-loose space-y-2">
+              <div className="font-mono text-[10px] text-brand-muted uppercase tracking-[0.2em] leading-loose space-y-2">
                 <p>02 — THE PHILOSOPHY</p>
                 <p>— {MAKERS_MARK}</p>
                 <p>— ADVANCED BIO-RESINS & FDM/SLA</p>
@@ -302,7 +306,7 @@ export default function MadeInGeorgia() {
         {/* ----------------- SECTION 06: THE EXHIBITION ----------------- */}
         <section
           id="s-catalog"
-          className="py-20 md:py-32 bg-brand-bg px-4 md:px-6 relative"
+          className="py-20 md:py-32 px-4 md:px-6 relative"
         >
           <div className="max-w-[1800px] mx-auto">
             <div className="mb-12">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { STUDIO_IMAGES } from '../data';
 
 export const FALLBACK_PRODUCTION_DOMAIN = 'https://3dvinci.space';
 
@@ -217,8 +218,8 @@ export const SEO: React.FC<SEOProps> = ({
       {/* Dynamic Link Preloads for Above-The-Fold LCP Images */}
       {(currentUrl === 'https://3dvinci.space' || currentUrl === 'https://3dvinci.space/') && (
         <>
-          <link rel="preload" href="https://images.unsplash.com/photo-1631427962232-803d4f30c64f?auto=format&fit=crop&w=2400&q=80" as="image" fetchPriority="high" />
-          <link rel="preload" href="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80" as="image" fetchPriority="high" />
+          <link rel="preload" href={STUDIO_IMAGES.heroWorkspace} as="image" fetchPriority="high" />
+          <link rel="preload" href={STUDIO_IMAGES.printerVertical} as="image" fetchPriority="high" />
         </>
       )}
 

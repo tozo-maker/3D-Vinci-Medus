@@ -15,6 +15,7 @@ import { Logo } from './components/Logo';
 import { AISearchOverlay } from './components/AISearchOverlay';
 import FooterSection from './components/FooterSection';
 import { getEngineeringData } from './components/StickyStackingCatalog';
+import CustomCursor from './components/CustomCursor';
 import Lenis from '@studio-freight/lenis';
 
 const MAKERS_MARK = "DESIGNED & FORMED IN TBILISI, GEORGIA // 41°43′N 44°47′E";
@@ -81,9 +82,10 @@ export default function App() {
   const [activeLab, setActiveLab] = useState<'lab-01' | 'lab-02'>('lab-02');
   const [selectedQueueSlot, setSelectedQueueSlot] = useState<'morning' | 'afternoon' | 'overnight'>('morning');
   const [compiledTicketId, setCompiledTicketId] = useState('');
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   // Filtering
-  const [shopFilter, setShopFilter] = useState<'All' | 'Decor' | 'Lighting' | 'Educational' | 'Desk'>('All');
+  const [shopFilter, setShopFilter] = useState<string>('All');
   const [viewMode, setViewMode] = useState<'stack' | 'grid'>('grid');
 
   // Custom Form Builder
@@ -269,11 +271,12 @@ export default function App() {
   const drawerTransition = { type: 'spring' as const, damping: 28, stiffness: 250 };
 
   return (
-    <div className="min-h-[100dvh] bg-brand-bg text-brand-text relative font-sans">
+    <div className="min-h-[100dvh] bg-brand-bg bg-architectural-grid text-brand-text relative font-sans overflow-x-clip">
+      <CustomCursor />
       <SectionNav />
       
       {/* ----------------- ARCHITECTURAL RAILS (AWWWARDS FEEL) ----------------- */}
-      <div className="fixed top-0 left-0 w-16 h-[100dvh] z-40 hidden xl:flex flex-col justify-between items-center py-10 bg-brand-bg/80 backdrop-blur-md">
+      <div className="fixed top-0 left-0 w-16 h-[100dvh] z-40 hidden xl:flex flex-col justify-between items-center py-10 pointer-events-none">
         {/* Upper side */}
         <div className="flex flex-col gap-3 items-center">
         </div>
@@ -287,7 +290,7 @@ export default function App() {
       </div>
 
       {/* ----------------- SOFT NAVIGATION ----------------- */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 xl:pl-16 xl:pr-16 ${isScrolled ? 'bg-brand-bg/80 backdrop-blur-2xl border-b border-brand-border/50 shadow-sm pb-4 pt-[calc(1rem+env(safe-area-inset-top))]' : 'bg-transparent pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))]'}`}>
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 xl:pl-16 xl:pr-16 ${isScrolled ? 'bg-brand-bg/85 backdrop-blur-3xl border-b border-brand-border/40 shadow-[0_10px_30px_rgba(0,0,0,0.02)] pb-4 pt-[calc(1rem+env(safe-area-inset-top))]' : 'bg-transparent pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))]'}`}>
         <div className="max-w-[1800px] mx-auto px-6 flex items-center justify-between">
           <div className="flex flex-col">
             <Link to="/" className="hover:opacity-80 transition-opacity">
@@ -297,19 +300,38 @@ export default function App() {
           
           <div className="flex items-center gap-8">
             
-            <div className="hidden lg:flex items-center gap-6 font-mono text-[10px] uppercase tracking-widest text-brand-muted mr-4">
-              <NavLink to="/made-in-georgia" className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-bold" : "hover:text-brand-text"}`}>Made in Georgia</NavLink>
-              <NavLink to="/services" className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-bold" : "hover:text-brand-text"}`}>Services</NavLink>
-              <NavLink to="/tools" className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-bold" : "hover:text-brand-text"}`}>Tools</NavLink>
-              <NavLink to="/journal" className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-bold" : "hover:text-brand-text"}`}>Journal</NavLink>
+            <div className="hidden lg:flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-brand-muted mr-4 relative">
+              {[
+                { to: "/made-in-georgia", label: "Made in Georgia" },
+                { to: "/services", label: "Services" },
+                { to: "/hardware", label: "Hardware" },
+                { to: "/journal", label: "Journal" }
+              ].map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  onMouseEnter={() => setHoveredNav(link.to)}
+                  onMouseLeave={() => setHoveredNav(null)}
+                  className={({ isActive }) => `relative px-4 py-2.5 rounded-full transition-colors duration-300 z-10 flex items-center justify-center ${isActive ? "text-brand-accent font-bold" : "text-brand-muted hover:text-brand-text"}`}
+                >
+                  <span className="relative z-10">{link.label}</span>
+                  {hoveredNav === link.to && (
+                    <motion.div
+                      layoutId="nav-hover-pill"
+                      className="absolute inset-0 bg-brand-surface rounded-full -z-0"
+                      transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                    />
+                  )}
+                </NavLink>
+              ))}
             </div>
-<button onClick={() => setIsSearchOpen(true)} aria-label="Open search" className="flex items-center gap-2 text-brand-text hover:text-black transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-1 -m-1">
+            <button onClick={() => setIsSearchOpen(true)} aria-label="Open search" className="flex items-center gap-2 text-brand-text hover:text-black transition-transform active:scale-95 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-2 -m-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] hidden md:block opacity-0 group-hover:opacity-100 transition-opacity translate-x-2 group-hover:translate-x-0">Search</span>
-              <Search className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+              <Search className="w-5 h-5 group-hover:rotate-6 transition-transform" strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <button onClick={() => setIsCollectionOpen(true)} aria-label={`Open collection, ${collectionItems.length} items`} className="flex items-center gap-2 relative text-brand-text hover:text-black transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-2 lg:p-1 -m-2 lg:-m-1 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 justify-center">
+            <button onClick={() => setIsCollectionOpen(true)} aria-label={`Open collection, ${collectionItems.length} items`} className="flex items-center gap-2 relative text-brand-text hover:text-black transition-transform active:scale-95 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-2 lg:p-1 -m-2 lg:-m-1 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 justify-center">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] hidden md:block opacity-0 group-hover:opacity-100 transition-opacity translate-x-2 group-hover:translate-x-0">Collection</span>
-              <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
+              <ShoppingBag className="w-5 h-5 group-hover:scale-110 transition-transform" strokeWidth={1.5} />
               {collectionItems.length > 0 && (
                 <motion.span 
                   initial={{ scale: 0 }} animate={{ scale: 1 }}
@@ -322,7 +344,7 @@ export default function App() {
             <button 
               onClick={() => setIsMobileMenuOpen(true)} 
               aria-label="Open mobile menu" 
-              className="lg:hidden flex items-center justify-center text-brand-text hover:text-black transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-2 -m-2 min-h-[44px] min-w-[44px]"
+              className="lg:hidden flex items-center justify-center text-brand-text hover:text-black transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/50 rounded-full p-2 -m-2 min-h-[44px] min-w-[44px]"
             >
               <Menu className="w-6 h-6" strokeWidth={1.5} />
             </button>
@@ -354,7 +376,7 @@ export default function App() {
             <div className="flex-1 flex flex-col justify-center gap-8 font-sans text-3xl tracking-tight">
               <NavLink to="/made-in-georgia" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Made in Georgia</NavLink>
               <NavLink to="/services" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Services</NavLink>
-              <NavLink to="/tools" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Tools</NavLink>
+              <NavLink to="/hardware" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Hardware</NavLink>
               <NavLink to="/journal" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Journal</NavLink>
               <NavLink to="/about" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>About Us</NavLink>
               <NavLink to="/contact" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `transition-colors ${isActive ? "text-brand-accent font-semibold" : "hover:text-brand-accent text-brand-text"}`}>Contact</NavLink>
@@ -368,11 +390,13 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main className="w-full">
+      <main className="w-full xl:pl-16 xl:pr-16">
         <Outlet context={{ setSelectedObject }} />
       </main>
 
-      <FooterSection />
+      <div className="w-full xl:px-16">
+        <FooterSection />
+      </div>
 
       {/* ----------------- CINEMATIC QUICK LOOK (Full-Screen Overlay) ----------------- */}
       <AnimatePresence>
@@ -471,28 +495,92 @@ export default function App() {
                 <div className="space-y-8 border-t border-brand-border/50 pt-8">
                   {/* COMPOUND COMPOUNDING */}
                   <div>
-                    <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text mb-4">Select Compounding Compound</h4>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="flex justify-between items-end mb-4">
+                      <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text">Select Compounding Compound</h4>
+                      <span className="font-mono text-[9px] uppercase text-brand-muted">Composite Core V3</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
-                        { id: 'matte', label: 'Matte composite', desc: 'Light-absorbing matte ivory composite', color: 'bg-neutral-100 border-neutral-300' },
-                        { id: 'terracotta', label: 'Tbilisi Terracotta', desc: 'Slightly gritty local sandstone texture', color: 'bg-orange-700/80 border-orange-800' },
-                        { id: 'hrp', label: 'Translucent HRP', desc: 'Heat-resistant polymer, diffuses light', color: 'bg-sky-100 border-sky-300' },
-                        { id: 'obsidian', label: 'Obsidian Resin', desc: 'Heavyweight obsidian-colored resin', color: 'bg-neutral-900 border-neutral-950' }
+                        { 
+                          id: 'matte', 
+                          label: 'Matte Composite', 
+                          desc: 'Light-absorbing ivory composite', 
+                          color: 'bg-[#F2F2F0] border-neutral-300', 
+                          colorHex: '#F2F2F0',
+                          temp: '210°C', 
+                          hardness: '80D',
+                          impact: 'Medium'
+                        },
+                        { 
+                          id: 'terracotta', 
+                          label: 'Tbilisi Terracotta', 
+                          desc: 'Gritty local clay-infused polymer', 
+                          color: 'bg-[#C15C3D] border-[#A24427]', 
+                          colorHex: '#C15C3D',
+                          temp: '225°C', 
+                          hardness: '85D',
+                          impact: 'High'
+                        },
+                        { 
+                          id: 'hrp', 
+                          label: 'Translucent HRP', 
+                          desc: 'Heat-resistant, diffuses backlight', 
+                          color: 'bg-sky-100/70 border-sky-300/80', 
+                          colorHex: '#bae6fd',
+                          temp: '245°C', 
+                          hardness: '78D',
+                          impact: 'Extreme'
+                        },
+                        { 
+                          id: 'obsidian', 
+                          label: 'Obsidian Bio-Resin', 
+                          desc: 'SLA precision obsidian resin', 
+                          color: 'bg-[#18181B] border-[#09090B]', 
+                          colorHex: '#18181B',
+                          temp: '60°C Bed', 
+                          hardness: '90D',
+                          impact: 'High'
+                        }
                       ].map((item) => (
                         <button
                           key={item.id}
+                          data-cursor="material"
+                          data-cursor-color={item.colorHex}
                           onClick={() => setConfigMaterial(item.id as any)}
-                          className={`p-4 rounded-2xl border text-left flex gap-3 transition-all duration-300 ${
+                          className={`p-4 rounded-3xl border text-left flex flex-col justify-between h-36 transition-all duration-300 relative overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent ${
                             configMaterial === item.id 
-                              ? 'bg-white border-brand-text shadow-sm' 
+                              ? 'bg-white border-brand-text shadow-md ring-1 ring-brand-text' 
                               : 'bg-transparent border-brand-border hover:bg-white/50'
                           }`}
                         >
-                          <div className={`w-4 h-4 rounded-full ${item.color} shrink-0 mt-0.5 border`} />
-                          <div>
-                            <p className="text-xs font-semibold text-brand-text">{item.label}</p>
-                            <p className="text-[10px] text-brand-muted mt-1 leading-normal">{item.desc}</p>
+                          <div className="flex gap-3 items-start w-full relative z-10">
+                            <div className={`w-5 h-5 rounded-full ${item.color} shrink-0 border shadow-inner flex items-center justify-center`}>
+                              {configMaterial === item.id && (
+                                <div className="w-1.5 h-1.5 rounded-full bg-brand-accent" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-brand-text">{item.label}</p>
+                              <p className="text-[10px] text-brand-muted mt-1 leading-normal pr-2">{item.desc}</p>
+                            </div>
                           </div>
+                          
+                          {/* Hardware specs row */}
+                          <div className="w-full grid grid-cols-3 gap-1 pt-3 border-t border-brand-border/40 font-mono text-[9px] text-brand-muted relative z-10">
+                            <div>
+                              <p className="text-[8px] uppercase tracking-wider opacity-60">Nozzle</p>
+                              <p className="font-semibold text-brand-text mt-0.5">{item.temp}</p>
+                            </div>
+                            <div>
+                              <p className="text-[8px] uppercase tracking-wider opacity-60">Shore</p>
+                              <p className="font-semibold text-brand-text mt-0.5">{item.hardness}</p>
+                            </div>
+                            <div>
+                              <p className="text-[8px] uppercase tracking-wider opacity-60">Impact</p>
+                              <p className="font-semibold text-brand-text mt-0.5">{item.impact}</p>
+                            </div>
+                          </div>
+                          <div className="absolute -bottom-8 -right-8 w-24 h-24 rounded-full bg-brand-surface opacity-0 group-hover:opacity-30 transition-opacity blur-xl" />
                         </button>
                       ))}
                     </div>
@@ -500,48 +588,97 @@ export default function App() {
 
                   {/* OBJECT DIMENSIONAL SCALE */}
                   <div>
-                    <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text mb-4">Object Dimensional Scale</h4>
-                    <div className="flex bg-brand-bg p-1 rounded-2xl border border-brand-border/50 w-full">
+                    <div className="flex justify-between items-end mb-4">
+                      <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-brand-text">Object Dimensional Scale</h4>
+                      <span className="font-mono text-[9px] uppercase text-brand-muted">Calibrated Bounds</span>
+                    </div>
+                    <div className="flex bg-brand-surface p-1.5 rounded-2xl border border-brand-border/40 w-full relative">
                       {[
-                        { id: 'miniature', label: 'Miniature (0.50x)' },
-                        { id: 'standard', label: 'Standard (1.00x)' },
-                        { id: 'grand', label: 'Grand (1.50x)' }
-                      ].map((item) => (
-                        <button
-                          key={item.id}
-                          onClick={() => setConfigScale(item.id as any)}
-                          className={`flex-1 py-3 text-center rounded-xl text-xs font-semibold transition-all duration-300 ${
-                            configScale === item.id 
-                              ? 'bg-white text-brand-text shadow-sm' 
-                              : 'text-brand-muted hover:text-brand-text'
-                          }`}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
+                        { id: 'miniature', label: 'Miniature (0.50x)', bounds: '92mm³' },
+                        { id: 'standard', label: 'Standard (1.00x)', bounds: '184mm³' },
+                        { id: 'grand', label: 'Grand (1.50x)', bounds: '276mm³' }
+                      ].map((item) => {
+                        const isActive = configScale === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => setConfigScale(item.id as any)}
+                            className={`flex-1 py-3 px-2 text-center rounded-xl transition-all duration-300 relative focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-text`}
+                          >
+                            {/* Slidover active highlight */}
+                            {isActive && (
+                              <motion.div 
+                                layoutId="scale-active-bg" 
+                                className="absolute inset-0 bg-white rounded-lg shadow-sm border border-brand-border/30"
+                                transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                              />
+                            )}
+                            <div className="relative z-10">
+                              <p className={`text-xs font-bold transition-colors ${isActive ? 'text-brand-text' : 'text-brand-muted hover:text-brand-text'}`}>{item.label}</p>
+                              <p className={`text-[9px] font-mono mt-0.5 ${isActive ? 'text-brand-accent font-semibold' : 'text-brand-muted/70'}`}>{item.bounds}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                {/* DYNAMIC SPECS BOARD */}
-                <div className="bg-white border border-brand-border/40 rounded-3xl p-6 grid grid-cols-2 md:grid-cols-4 gap-6 shadow-sm">
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-muted mb-1.5">Precision</p>
-                    <p className="font-mono text-[11px] font-semibold text-brand-text">{configDetails.resolution}</p>
+                {/* THERMAL RECEIPT CONFIGURATOR SUMMARY */}
+                <div className="bg-white border-x border-brand-border/20 p-6 md:p-8 relative shadow-xl mt-12 mb-4">
+                  {/* Jagged top edge */}
+                  <div className="absolute -top-1.5 left-0 right-0 h-2 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjQiPjxwb2x5Z29uIHBvaW50cz0iMCwwIDQsNCA4LDAiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')] repeat-x opacity-100 rotate-180" />
+                  {/* Jagged bottom edge */}
+                  <div className="absolute -bottom-1.5 left-0 right-0 h-2 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjQiPjxwb2x5Z29uIHBvaW50cz0iMCw0IDQsMCA4LDQiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')] repeat-x opacity-100" />
+                  
+                  <div className="text-center border-b border-dashed border-brand-border/60 pb-6 mb-6">
+                    <p className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-2">Draft Specification Sheet</p>
+                    <p className="font-mono text-2xl font-bold text-brand-text tracking-tighter">VINCI-{selectedObject.id.substring(0, 4).toUpperCase()}-{configScale.substring(0, 3).toUpperCase()}</p>
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-brand-text/60 mt-1">{new Date().toLocaleString()}</p>
                   </div>
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-muted mb-1.5">Weight Density</p>
-                    <p className="font-mono text-[11px] font-semibold text-brand-text">{configDetails.weight}</p>
+
+                  <div className="space-y-4 font-mono text-[11px] text-brand-text mb-8">
+                    <div className="flex justify-between items-end border-b border-dotted border-brand-border/40 pb-1">
+                      <span className="uppercase text-brand-muted">Base Object</span>
+                      <span className="font-bold text-right">{selectedObject.name}</span>
+                    </div>
+                    <div className="flex justify-between items-end border-b border-dotted border-brand-border/40 pb-1">
+                      <span className="uppercase text-brand-muted">Compound</span>
+                      <span className="font-bold text-right truncate max-w-[200px]" title={configDetails.matName}>
+                        {configDetails.matName}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-end border-b border-dotted border-brand-border/40 pb-1">
+                      <span className="uppercase text-brand-muted">Resolution</span>
+                      <span className="font-bold text-right">{configDetails.resolution}</span>
+                    </div>
+                    <div className="flex justify-between items-end border-b border-dotted border-brand-border/40 pb-1">
+                      <span className="uppercase text-brand-muted">Compounding Time</span>
+                      <span className="font-bold text-right">{configDetails.time}</span>
+                    </div>
+                    <div className="flex justify-between items-end border-b border-dotted border-brand-border/40 pb-1">
+                      <span className="uppercase text-brand-muted">Compound Weight</span>
+                      <span className="font-bold text-right">{configDetails.weight}</span>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-muted mb-1.5">Fabrication Time</p>
-                    <p className="font-mono text-[11px] font-semibold text-brand-text">{configDetails.time}</p>
+                  
+                  <div className="flex items-end justify-between mb-8">
+                     <span className="font-mono text-[12px] font-bold uppercase tracking-widest text-brand-muted">Total Configured</span>
+                     <span className="text-4xl font-bold tracking-tighter text-brand-text">€{configDetails.price.toFixed(2)}</span>
                   </div>
-                  <div>
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-muted mb-1.5">Compound Base</p>
-                    <p className="font-mono text-[11px] font-semibold text-brand-text truncate" title={configDetails.matName}>
-                      {configMaterial === 'matte' ? 'Standard PLA' : configMaterial === 'terracotta' ? 'Red Sandstone' : configMaterial === 'hrp' ? 'Trans HRP' : 'Heavy Resin'}
-                    </p>
+
+                  <button 
+                    onClick={() => { 
+                      acquireObject(selectedObject, configMaterial, configScale, configDetails.price); 
+                      setSelectedObject(null); 
+                    }}
+                    className="w-full bg-brand-text text-white py-5 rounded-sm font-semibold text-sm uppercase tracking-widest hover:bg-black transition-all duration-300 flex justify-center items-center gap-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 border border-transparent hover:border-brand-border"
+                  >
+                    Acquire Configured Object <Plus className="w-5 h-5" strokeWidth={2.5} />
+                  </button>
+                  
+                  <div className="font-mono text-[8px] text-center text-brand-muted uppercase tracking-[0.2em] mt-6">
+                    {MAKERS_MARK}
                   </div>
                 </div>
 
@@ -562,27 +699,6 @@ export default function App() {
                     />
                   </motion.div>
                 )}
-                
-                {/* ACTIONS */}
-                <div className="pt-8 border-t border-brand-border flex flex-col sm:flex-row sm:items-center gap-8">
-                  <div className="shrink-0">
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-brand-muted mb-1">Configured Price</p>
-                    <span className="text-4xl md:text-5xl font-semibold tracking-tighter text-brand-text">€{configDetails.price}</span>
-                  </div>
-                  <button 
-                    onClick={() => { 
-                      acquireObject(selectedObject, configMaterial, configScale, configDetails.price); 
-                      setSelectedObject(null); 
-                    }}
-                    className="flex-1 bg-brand-text text-white py-6 rounded-2xl font-semibold text-xl hover:bg-black transition-all duration-300 flex justify-center items-center gap-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] hover:-translate-y-1"
-                  >
-                    Acquire Configured Object <Plus className="w-6 h-6" strokeWidth={2.5} />
-                  </button>
-                </div>
-                
-                <div className="font-mono text-[10px] text-brand-muted uppercase tracking-[0.2em] pt-4">
-                  {MAKERS_MARK}
-                </div>
               </motion.div>
 
             </div>

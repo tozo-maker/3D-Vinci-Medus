@@ -3,10 +3,10 @@ import React from "react";
 import { MapPin, Mail, Phone } from "lucide-react";
 
 import { FadeIn, RevealText } from "../components/Awwwards";
-
 import { SEO } from "../components/SEO";
-
 import { HeroGraphic } from "../components/HeroGraphic";
+import { ArrowRight } from "lucide-react";
+import { STUDIO_IMAGES } from "../data";
 
 export default function Contact() {
   return (
@@ -19,120 +19,120 @@ export default function Contact() {
         keywords={['Contact 3D printing Tbilisi', 'request FDM quota Georgia', 'additive lab location', 'Tbilisi maker contact', 'industrial design quote']}
       />
       <div className="w-full pb-32 selection:bg-brand-accent selection:text-white">
-        <section className="pt-32 pb-16 px-6 md:px-16 max-w-[1800px] mx-auto w-full">
+        <section className="pt-32 pb-16 px-6 md:px-16 max-w-[1800px] mx-auto w-full relative">
 <HeroGraphic type="contact" className="text-brand-accent" />
 
-          <FadeIn className="max-w-4xl mb-24">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-brand-muted mb-6">
+          <FadeIn className="max-w-4xl mb-24 relative z-10">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-muted mb-6 flex items-center gap-3">
+              <span className="w-8 h-px bg-brand-border"></span>
               Contact
             </div>
-            <h1 className="text-8xl font-bold tracking-tighter uppercase leading-[0.85]">
+            <h1 className="text-7xl md:text-8xl lg:text-9xl font-bold tracking-tighter uppercase leading-[0.85] relative">
               <RevealText text="Access the" />
-              <RevealText
-                text="Laboratory."
-                delay={0.1}
-                className="font-serif italic normal-case text-brand-accent mt-4"
-              />
+              <div className="flex flex-wrap items-baseline gap-4 md:gap-6 mt-2">
+                <RevealText text="Laboratory." />
+              </div>
             </h1>
           </FadeIn>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start">
             {/* Form */}
             <FadeIn
               delay={0.1}
-              className="bg-brand-surface rounded-[3rem] p-8 md:p-14 group hover:bg-[#E8E8E8] transition-colors duration-700"
+              className="bg-brand-surface rounded-[2rem] md:rounded-[3rem] p-8 md:p-14 group transition-all duration-700 relative overflow-hidden ring-1 ring-brand-border/40 shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)]"
             >
-              <h2 className="text-3xl font-bold tracking-tighter text-brand-text mb-8">
-                Request a Quote
-              </h2>
-              <form
-                className="flex flex-col gap-6"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <div>
-                  <label
-                    htmlFor="company"
-                    className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-muted block mb-2"
-                  >
-                    Who are you and how can we reach you? (Company Name)
-                  </label>
-                  <input
-                    id="company"
-                    type="text"
-                    className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-4 focus:outline-none focus:border-brand-text focus:ring-1 focus:ring-brand-text transition-all"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-muted block mb-2"
-                  >
-                    Email Address
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-4 focus:outline-none focus:border-brand-text focus:ring-1 focus:ring-brand-text transition-all"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="service"
-                    className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-muted block mb-2"
-                  >
-                    What are you looking for?
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="service"
-                      className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-4 focus:outline-none focus:border-brand-text focus:ring-1 focus:ring-brand-text transition-all appearance-none"
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/5 via-transparent to-transparent opacity-100 pointer-events-none" />
+              <div className="relative z-10">
+                <h2 className="text-3xl lg:text-4xl font-bold tracking-tighter text-brand-text mb-8">
+                  Request a Quote
+                </h2>
+                <form
+                  className="flex flex-col gap-6"
+                  onSubmit={(e) => e.preventDefault()}
+                >
+                  <div className="group/input">
+                    <label
+                      htmlFor="company"
+                      className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-muted block mb-3 group-focus-within/input:text-brand-accent transition-colors"
                     >
-                      <option value="">Select a Service...</option>
-                      <option value="print">3D Print on Demand</option>
-                      <option value="integration">
-                        3D Printing Integration
-                      </option>
-                      <option value="prototyping">Prototyping</option>
-                      <option value="production">Production</option>
-                      <option value="consulting">Consulting</option>
-                    </select>
-                    <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                      <svg
-                        className="w-4 h-4 text-brand-muted"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                      Who are you and how can we reach you? (Company Name)
+                    </label>
+                    <input
+                      id="company"
+                      type="text"
+                      className="w-full bg-brand-bg/50 border border-brand-border/60 rounded-xl px-4 py-4 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent/50 transition-all hover:border-brand-border"
+                    />
+                  </div>
+                  <div className="group/input">
+                    <label
+                      htmlFor="email"
+                      className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-muted block mb-3 group-focus-within/input:text-brand-accent transition-colors"
+                    >
+                      Email Address
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      className="w-full bg-brand-bg/50 border border-brand-border/60 rounded-xl px-4 py-4 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent/50 transition-all hover:border-brand-border"
+                    />
+                  </div>
+                  <div className="group/input">
+                    <label
+                      htmlFor="service"
+                      className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-muted block mb-3 group-focus-within/input:text-brand-accent transition-colors"
+                    >
+                      What are you looking for?
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="service"
+                        className="w-full bg-brand-bg/50 border border-brand-border/60 rounded-xl px-4 py-4 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent/50 transition-all appearance-none hover:border-brand-border cursor-pointer"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M19 9l-7 7-7-7"
-                        ></path>
-                      </svg>
+                        <option value="">Select a Service...</option>
+                        <option value="print">3D Print on Demand</option>
+                        <option value="integration">
+                          3D Printing Integration
+                        </option>
+                        <option value="prototyping">Prototyping</option>
+                        <option value="production">Production</option>
+                        <option value="consulting">Consulting</option>
+                      </select>
+                      <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+                        <svg
+                          className="w-4 h-4 text-brand-muted"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M19 9l-7 7-7-7"
+                          ></path>
+                        </svg>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-muted block mb-2"
-                  >
-                    Additional notes
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-4 focus:outline-none focus:border-brand-text focus:ring-1 focus:ring-brand-text transition-all resize-none"
-                  ></textarea>
-                  <div className="text-right text-[10px] text-brand-muted font-mono mt-2">
-                    0 / 180
+                  <div className="group/input">
+                    <label
+                      htmlFor="message"
+                      className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-muted block mb-3 group-focus-within/input:text-brand-accent transition-colors"
+                    >
+                      Additional notes
+                    </label>
+                    <textarea
+                      id="message"
+                      rows={5}
+                      className="w-full bg-brand-bg/50 border border-brand-border/60 rounded-xl px-4 py-4 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent/50 transition-all resize-none hover:border-brand-border"
+                    ></textarea>
                   </div>
-                </div>
-                <button className="bg-brand-text text-white py-4 rounded-xl font-bold tracking-widest uppercase text-xs font-mono hover:bg-brand-accent transition-colors duration-500 mt-4">
-                  Request Quote
-                </button>
-              </form>
+                  <button className="group/btn relative flex items-center justify-center gap-3 overflow-hidden bg-brand-text text-white py-5 rounded-xl font-bold tracking-[0.2em] uppercase text-[10px] font-mono hover:bg-brand-accent hover:shadow-[0_0_40px_-10px_rgba(0,68,255,0.5)] transition-all duration-500 mt-6 w-full">
+                    <span className="relative z-10">Send Transmission</span>
+                    <ArrowRight className="w-4 h-4 relative z-10 group-hover/btn:translate-x-1 transition-transform duration-300" />
+                  </button>
+                </form>
+              </div>
             </FadeIn>
 
             {/* Details */}
@@ -182,16 +182,17 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div className="aspect-[16/9] rounded-[2.5rem] bg-[#E8E8E8] relative overflow-hidden group">
+              <div className="aspect-[16/9] rounded-[2.5rem] bg-brand-surface relative overflow-hidden group ring-1 ring-brand-border/40 shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)]">
+                <div className="absolute inset-0 bg-brand-text/10 group-hover:bg-transparent transition-colors duration-700 z-10 pointer-events-none" />
                 <img referrerPolicy="no-referrer"
-                  src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1200"
+                  src={STUDIO_IMAGES.studioObjectVertical}
                   alt="Tbilisi Map"
-                  className="w-full h-full object-cover  opacity-50 grayscale group-hover:scale-105 transition-transform duration-1000"
+                  className="w-full h-full object-cover grayscale opacity-80 group-hover:scale-105 transition-transform duration-[2s]"
                 />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="bg-white/90 backdrop-blur-md px-6 py-3 rounded-full shadow-lg flex items-center gap-2">
+                <div className="absolute inset-0 flex items-center justify-center z-20">
+                  <div className="bg-white/80 backdrop-blur-md px-6 py-3 rounded-full shadow-lg flex items-center gap-3 border border-white/50">
                     <div className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-text">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-text">
                       41°43′N 44°47′E
                     </span>
                   </div>

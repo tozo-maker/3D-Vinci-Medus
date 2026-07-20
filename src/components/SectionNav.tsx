@@ -63,8 +63,11 @@ export const SectionNav = () => {
   if (sections.length === 0) return null;
 
   return (
-    <div className="fixed right-0 top-0 h-[100dvh] w-16 z-40 hidden xl:flex flex-col justify-center items-center pointer-events-none bg-brand-bg/80 backdrop-blur-md">
-      <div className="flex flex-col items-center gap-6 pointer-events-auto text-brand-text">
+    <div className="fixed right-0 top-0 h-[100dvh] w-16 md:w-20 z-40 hidden xl:flex flex-col justify-center items-center pointer-events-none">
+      <div className="flex flex-col items-center gap-6 pointer-events-auto text-brand-text relative">
+        {/* Connecting line */}
+        <div className="absolute top-4 bottom-4 w-px bg-brand-border/40 -z-10" />
+        
         {sections.map(({ id, num }) => {
           const isActive = activeSection === id;
           return (
@@ -75,14 +78,14 @@ export const SectionNav = () => {
               className="group relative flex items-center justify-center w-8 h-8 focus:outline-none"
             >
               <div 
-                className={`absolute transition-all duration-300 rounded-full border ${
+                className={`absolute transition-all duration-500 rounded-full border bg-brand-bg ${
                   isActive 
-                    ? 'w-8 h-8 border-brand-text bg-brand-text/5' 
-                    : 'w-1 h-1 border-brand-text/30 group-hover:w-6 group-hover:h-6 group-hover:border-brand-text/50'
+                    ? 'w-8 h-8 border-brand-accent shadow-[0_0_10px_rgba(var(--brand-accent),0.2)]' 
+                    : 'w-2 h-2 border-brand-border/60 group-hover:w-6 group-hover:h-6 group-hover:border-brand-text/50'
                 }`}
               />
-              <span className={`font-mono text-[10px] transition-all duration-300 ${
-                isActive ? 'opacity-100 text-brand-text' : 'opacity-0 text-brand-muted group-hover:opacity-100'
+              <span className={`font-mono text-[9px] font-bold tracking-widest transition-all duration-300 absolute z-10 ${
+                isActive ? 'opacity-100 text-brand-accent' : 'opacity-0 text-brand-muted group-hover:opacity-100'
               }`}>
                 {num}
               </span>
